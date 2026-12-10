@@ -7,6 +7,9 @@ Copyright (c) {{ year }} Apache-2.0 license
 """
 
 import logging
+from importlib.metadata import version
+
+import pytest
 
 from {{ module_slug }}.main import _build_parser, _resolve_log_level
 
@@ -24,3 +27,10 @@ def test_double_verbose_logs_at_debug():
 def test_quiet_logs_warnings_only():
     args = _build_parser("app").parse_args(["-q"])
     assert _resolve_log_level(args) == logging.WARN
+
+
+def test_version_prints_the_name_and_the_package_version(capsys):
+    with pytest.raises(SystemExit) as exit_info:
+        _build_parser("app").parse_args(["--version"])
+    assert exit_info.value.code == 0
+    assert capsys.readouterr().out == f"{{ project_slug }} {version('{{ project_slug }}')}\n"

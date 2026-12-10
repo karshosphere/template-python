@@ -27,7 +27,7 @@ test:
 
 release:
 	rm -rf dist
-	uv build --out-dir dist
+	uv build --no-create-gitignore --out-dir dist
 {%- if binary_build %}
 	uv run --locked python -m nuitka --mode=onefile --python-flag=-m \
 		--output-dir=build/nuitka --output-filename=$(BINARY) $(PACKAGE)

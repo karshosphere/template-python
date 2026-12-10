@@ -22,7 +22,10 @@ $ make build
 
 ```bash
 $ uv run main
+$ uv run main --version
 ```
+
+`--version` prints the package version, the same one `make release` puts on the wheel; see Release below.
 
 
 
@@ -56,7 +59,7 @@ $ make format-dry-run   # list files that need formatting
 {% if binary_build %}
 It also builds a standalone binary with [Nuitka](https://nuitka.net), named `{{ project_slug }}-linux-x64` or `{{ project_slug }}-linux-arm64`, which runs without Python installed. Nuitka builds only for the machine it runs on, so the binary is for Linux on the dev container's architecture; CI builds the x64 one.
 {% endif %}
-The package version comes from the release tags through setuptools-scm, so there is nothing to bump. In CI it is the version being released; locally it is worked out from `git describe`, or `0.0.0` with no tags or no git.
+The package version comes from the release tags through setuptools-scm, so there is nothing to bump. In CI it is the version being released; locally it is worked out from `git describe`, which gives a development version such as `0.0.1.dev1+g1234abc` before the first tag, or `0.0.0` without git.
 
 
 

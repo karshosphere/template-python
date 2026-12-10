@@ -16,6 +16,7 @@ import argparse
 import logging
 import sys
 import time
+from importlib.metadata import PackageNotFoundError, version
 from typing import Sequence
 
 import colorlog
@@ -32,10 +33,28 @@ LOG = logging.getLogger(__name__)
 # Helper Functions
 
 
+def _version() -> str:
+    """The installed package's version, which setuptools-scm sets from pyproject.toml."""
+
+    try:
+        return version("{{ project_slug }}")
+    except PackageNotFoundError:
+        # matches fallback_version in pyproject.toml, for a package that is not installed
+        return "0.0.0"
+
+
 def _build_parser(prog: str) -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog=prog,
         description="{{ project_description }}",
+    )
+
+    parser.add_argument(
+        "-V",
+        "--version",
+        action="version",
+        version=f"{{ project_slug }} {_version()}",
+        help="Show the version and exit.",
     )
 
     verbosity = parser.add_mutually_exclusive_group()
@@ -184,22 +203,6 @@ def main(argv: Sequence[str] | None = None) -> int:
     prog = (sys.argv[0].rsplit("/", 1)[-1] or "app") if argv is None else "app"
 
     parser = _build_parser(prog=prog)
-
-    # Inject version from package if available
-    try:
-        from . import __version__  # type: ignore
-
-        parser.set_defaults(_version=__version__)
-        parser._defaults["version"] = __version__  # for action="version"
-        parser.version = __version__  # best-effort for some argparse behaviors
-        parser.add_argument(
-            "--_internal_version", action="store_true", help=argparse.SUPPRESS
-        )
-        # Note: argparse's "version" action uses `version=` at add_argument time.
-        # We keep a simple approach: leave __init__.__version__ for external access.
-    except Exception:
-        pass
-
     args = parser.parse_args(argv)
 
     level = _resolve_log_level(args)
