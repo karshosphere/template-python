@@ -46,6 +46,12 @@ cache-keys = [
 [dependency-groups]
 dev = [{% if binary_build %}
     "nuitka[onefile]>=4.4",{% endif %}
+    "bandit>=1.9.4",
+    "mypy>=2.4.1",
+    "pip-audit>=2.10.1",
     "pytest>=9.1.1",
     "ruff>=0.17.1",
 ]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM"]

@@ -44,6 +44,23 @@ $ make format           # format in place
 $ make format-dry-run   # list files that need formatting
 ```
 
+### Checks
+
+```bash
+$ make lint        # ruff check, with the rules in pyproject.toml
+$ make typecheck   # mypy on the package
+$ make audit       # pip-audit on the locked dependencies
+$ make security    # bandit on the package
+```
+
+Fix a finding where you can. Where the code is right as it is, such as a `subprocess` call made on purpose, mark that line with a reason rather than turning the check off:
+
+```python
+subprocess.run(["git", "status"], check=True)  # nosec B603: fixed command, no user input
+```
+
+A rule the whole project disagrees with can be skipped in `pyproject.toml`, under `[tool.bandit]` or `[tool.ruff.lint]`. For a dependency that ships no type hints, add a `[[tool.mypy.overrides]]` with `ignore_missing_imports = true` for that module only.
+
 
 
 ## Documentation

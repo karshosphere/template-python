@@ -49,6 +49,8 @@ Older projects need a one-off step:
 
 Updating to 4.0.0 removes `VERSION`; the project's existing tags carry on as before.
 
+Updating to 5.0.0 adds the `lint`, `typecheck`, `audit` and `security` checks. Run `uv lock` after the update and commit `uv.lock`, so the lock holds bandit, mypy and pip-audit. Then run the four checks and fix or mark what they find, as the project's README describes. Once the shared CI runs them, any finding fails the build.
+
 
 ## What a Project Gets
 
@@ -56,10 +58,12 @@ Updating to 4.0.0 removes `VERSION`; the project's existing tags carry on as bef
   * `make build` installs the locked dependencies and byte-compiles the package.
   * `make format` formats the sources with ruff; `make format-dry-run` fails if any need it.
   * `make test` runs the tests with pytest.
+  * `make lint` runs ruff's checks, with one rule selection for every project; `make typecheck` runs mypy on the package.
+  * `make audit` checks the locked dependencies for known vulnerabilities with pip-audit; `make security` scans the package with bandit.
   * `make release` builds a wheel and an sdist into `dist/`, and, with the standalone binary, a Linux binary built by Nuitka.
 * A package version taken from the release tags by setuptools-scm, so there is nothing to bump.
 * A dev container with Python, uv and make, plus gcc and patchelf for Nuitka with the standalone binary.
-* The shared CI from [template-github-ci](https://github.com/karshosphere/template-github-ci): it runs the four make targets in the dev container, works out each release's version from the commit messages, and publishes a GitHub release on each merge to main. It comes with an `actionlint.yaml` that lets the workflow lint cleanly.
+* The shared CI from [template-github-ci](https://github.com/karshosphere/template-github-ci): it runs the make targets in the dev container, works out each release's version from the commit messages, and publishes a GitHub release on each merge to main. It comes with an `actionlint.yaml` that lets the workflow lint cleanly.
 * A `renovate.json` using the shared Renovate settings. The project owns it; updates never overwrite it.
 
 

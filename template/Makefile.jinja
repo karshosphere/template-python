@@ -1,4 +1,4 @@
-# Project tasks. CI runs format-dry-run, build, test and release.
+# Project tasks. CI runs format-dry-run, build, test, lint, typecheck, audit, security and release.
 
 PACKAGE := {{ module_slug }}
 
@@ -10,7 +10,7 @@ endif
 # Nuitka builds only for the machine it runs on, so CI's dev container makes the Linux binary
 BINARY := {{ project_slug }}-linux-$(patsubst x86_64,x64,$(patsubst aarch64,arm64,$(shell uname -m)))
 {% endif %}
-.PHONY: build format format-dry-run test release
+.PHONY: build format format-dry-run test lint typecheck audit security release
 
 build:
 	uv sync --locked
@@ -24,6 +24,21 @@ format-dry-run:
 
 test:
 	uv run --locked pytest
+
+lint:
+	uv run --locked ruff check .
+
+typecheck:
+	uv run --locked mypy $(PACKAGE)
+
+# the lock file, not the environment, so it checks exactly what a release installs
+audit:
+	mkdir -p build
+	uv export --locked --format requirements-txt --no-emit-project --output-file build/requirements.txt
+	uv run --locked pip-audit --strict --disable-pip --requirement build/requirements.txt
+
+security:
+	uv run --locked bandit --quiet --recursive $(PACKAGE)
 
 release:
 	rm -rf dist
